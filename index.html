@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>خطط أسعار الشامل</title>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --card: #fffcf8;
+      --ink: #1c1915;
+      --muted: #5e584e;
+      --line: #e3dcd0;
+      --line-strong: #cfc6b6;
+      --green: #0d6b4f;
+      --green-soft: #e7f3ee;
+      --gold: #a68446;
+      --dark: #1c1915;
+      --dark-soft: #2a261f;
+      --warn: #8a4b12;
+      --shadow: 0 1px 0 rgba(28, 25, 21, 0.04);
+      --sans: "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    button, input { font-family: inherit; }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
+    h1, h2, p { margin: 0; }
+    a { color: var(--green); }
+
+    header.page {
+      padding: 48px 0 28px;
+      border-bottom: 1px solid var(--line);
+    }
+    .kicker {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+    h1 {
+      margin-top: 8px;
+      font-size: 40px;
+      line-height: 1.25;
+      font-weight: 650;
+    }
+    .lede {
+      max-width: 46rem;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .rule {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 16px 14px;
+    }
+    .rule b { display: block; font-size: 15px; font-weight: 650; }
+    .rule span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+
+    section { padding: 36px 0; }
+    h2 { font-size: 26px; font-weight: 650; line-height: 1.3; }
+    .section-note { margin-top: 8px; color: var(--muted); max-width: 44rem; }
+
+    .calc {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-top: 22px;
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    label.field { display: block; font-weight: 650; }
+    .hint { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    input[type="number"] {
+      width: 100%;
+      margin-top: 14px;
+      height: 56px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      font-size: 28px;
+      font-weight: 650;
+      padding: 0 14px;
+    }
+    input:focus-visible, button:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .presets button, .jump {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .presets button[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .result { background: var(--dark); color: #f6f3ec; }
+    .result .eyebrow { color: #c8c0b2; font-size: 13px; font-weight: 650; }
+    .price {
+      margin-top: 8px;
+      font-size: 44px;
+      line-height: 1.1;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .result p { margin-top: 8px; color: #ddd6c8; }
+    .parts { list-style: none; padding: 0; margin: 16px 0 0; }
+    .parts li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .parts span { color: #c8c0b2; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--muted);
+      background: #f7f4ee;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr.is-on td { background: var(--green-soft); }
+    .ladder-wrap { overflow-x: auto; }
+
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+    article.plan {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    article.plan.top {
+      background: var(--dark);
+      color: #f6f3ec;
+      border-color: var(--dark);
+    }
+    .plan-no { font-size: 12px; font-weight: 650; color: var(--green); }
+    .top .plan-no { color: var(--gold); }
+    .plan h3 { margin: 6px 0 0; font-size: 22px; font-weight: 650; }
+    .slogan {
+      margin-inline-start: 8px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .top .slogan { color: #c8c0b2; }
+    .plan .who { margin-top: 4px; color: var(--muted); font-size: 14px; min-height: 2.6em; }
+    .top .who { color: #c8c0b2; }
+    .fee-line {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 22px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .per-student {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .top .per-student { color: #c8c0b2; }
+    #ladder { min-width: 720px; }
+    .top .fee-line { border-top-color: rgba(255, 255, 255, 0.12); }
+    .was {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 400;
+      text-decoration: line-through;
+    }
+    .top .was { color: #c8c0b2; }
+    .fee-line .was { display: inline; margin-inline-end: 6px; }
+    .star {
+      border: 0;
+      background: transparent;
+      color: var(--warn);
+      font-weight: 700;
+      cursor: help;
+      padding: 0 3px;
+      font-size: 16px;
+      line-height: 1;
+    }
+    #tip {
+      position: fixed;
+      z-index: 30;
+      max-width: 260px;
+      background: var(--ink);
+      color: #f6f3ec;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .limits {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .limits div {
+      background: #f7f4ee;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .top .limits div { background: var(--dark-soft); }
+    .limits small { display: block; color: var(--muted); font-size: 12px; }
+    .top .limits small { color: #c8c0b2; }
+    .limits b { display: block; font-size: 14px; font-weight: 650; margin-top: 2px; }
+    .plan h4 {
+      margin: 16px 0 8px;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--muted);
+    }
+    .top h4 { color: #c8c0b2; }
+    .plan ul { list-style: none; padding: 0; margin: 0; }
+    .plan li {
+      position: relative;
+      padding: 5px 18px 5px 0;
+      font-size: 14px;
+    }
+    .plan li::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0.72em;
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--green);
+    }
+    .top li::before { background: var(--gold); }
+    .condition {
+      margin-top: 10px;
+      color: var(--warn);
+      font-size: 13px;
+    }
+    .top .condition { color: #e7c9a2; }
+
+    .compare-wrap { overflow-x: auto; margin-top: 18px; }
+    table.compare { min-width: 760px; }
+    table.compare td:not(:first-child),
+    table.compare th:not(:first-child) { text-align: center; }
+    table.compare td:first-child {
+      position: sticky;
+      right: 0;
+      background: var(--card);
+      min-width: 220px;
+      font-weight: 650;
+    }
+    table.compare tr.is-on td:first-child { background: var(--green-soft); }
+    .yes { color: var(--green); font-weight: 650; }
+    .no { color: #b7b0a4; }
+
+    footer.page {
+      padding: 8px 0 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer.page ul { list-style: none; padding: 0; margin: 0; }
+    footer.page li {
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 980px) {
+      .plans, .rules { grid-template-columns: 1fr 1fr; }
+      h1 { font-size: 32px; }
+    }
+    @media (max-width: 760px) {
+      .calc, .rules { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .plans { grid-template-columns: 1fr; }
+      .price { font-size: 36px; }
+      .wrap { width: min(1120px, calc(100% - 20px)); }
+    }
+    @media print {
+      body { background: white; }
+      header.page { border: 0; }
+      .presets, .jump { display: none; }
+      article.plan, .panel, .rule { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page">
+    <div class="wrap">
+      <div class="kicker">الشامل · اشتراك شهري</div>
+      <h1>١. أربع خطط، وكل خطة ١٠٠ طالب مجاناً</h1>
+      <p class="lede">الباقات شهرية وتشمل ١٠٠ طالب. يمكن الاشتراك ٣ شهور بخصم ٧٪، أو ٦ شهور بخصم ١٥٪، أو سنة بخصم ٢٥٪. الخصم ده على باقة المنصة بعد الخصم الأساسي، ومش على شرائح الطلاب.</p>
+      <div class="rules">
+        <div class="rule"><span class="was">٢٬٥٠٠ جنيه</span><b>١٬٩٧٠ جنيه</b><span>الأساسية · يوم الحصة · ٢ مدرسين · ١٠٠ طالب مجاناً</span></div>
+        <div class="rule"><span class="was">٧٬٠٠٠ جنيه</span><b>٥٬٤٥٠ جنيه</b><span>الاحترافية · الطالب على المنصة · ١٠٠ طالب مجاناً</span></div>
+        <div class="rule"><b>١٠٬٠٠٠ جنيه</b><span>الشاملة · السنتر كله · ١٠٠ طالب مجاناً</span></div>
+        <div class="rule"><b>١٨٬٠٠٠ جنيه</b><span>المؤسسية · السنتر بقى مؤسسة · ١٠٠ طالب مجاناً</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <h2>٢. خطط المنصة</h2>
+      <p class="section-note">مميزات كل خطة. السعر الشهري ثابت ويشمل ١٠٠ طالب مجاناً.</p>
+      <div class="plans">
+        <article class="plan">
+          <div class="plan-no">الخطة ١</div>
+          <h3>الأساسية <span class="slogan">يوم الحصة</span></h3>
+          <p class="who">٢ مدرسين: طلبة، مجاميع، حضور، دفع، وتقارير.</p>
+          <div class="fee-line"><span class="was">٢٬٥٠٠</span>١٬٩٧٠ جنيه / شهر</div>
+          <div class="limits">
+            <div><small>المساحة</small><b>٥ جيجابايت</b></div>
+            <div><small>حفظ البيانات</small><b>١٢ شهراً</b></div>
+            <div><small>النسخ</small><b>بدون نسخ</b></div>
+            <div><small>الدعم</small><b>أسبوع عمل</b></div>
+          </div>
+          <h4>تشمل</h4>
+          <ul>
+            <li>٢ مدرسين</li>
+            <li>إضافة الطلاب والمجاميع</li>
+            <li>بيانات الدفع وغياب الطلاب</li>
+            <li>تقارير عن الطلاب</li>
+            <li>منصة المساعدين</li>
+            <li>أمان كامل للمنصة</li>
+            <li>المنصة بهوية المدرس</li>
+          </ul>
+        </article>
+
+        <article class="plan">
+          <div class="plan-no">الخطة ٢</div>
+          <h3>الاحترافية <span class="slogan">الطالب على المنصة</span></h3>
+          <p class="who">كل الأساسية لأي عدد من المدرسين، والطالب يدخل المنصة.</p>
+          <div class="fee-line"><span class="was">٧٬٠٠٠</span>٥٬٤٥٠ جنيه / شهر</div>
+          <div class="limits">
+            <div><small>المساحة</small><b>١٢ جيجابايت</b></div>
+            <div><small>حفظ البيانات</small><b>عامان</b></div>
+            <div><small>النسخ</small><b>كل شهر</b></div>
+            <div><small>الدعم</small><b>٣ أيام عمل</b></div>
+          </div>
+          <h4>بالإضافة إلى الأساسية</h4>
+          <ul>
+            <li>منصة للطالب وإعلانات داخلها</li>
+            <li>امتحانات أونلاين</li>
+            <li>درجات الامتحانات الأوفلاين</li>
+            <li>إشعار تلقائي لأولياء الأمور بدرجات الامتحانات</li>
+            <li>أي عدد من المدرسين</li>
+            <li>أكتر من مجموعة</li>
+            <li>لوحة تحكم منفصلة لكل مدرس</li>
+            <li>لوحة تحكم للسنتر كامل</li>
+            <li>ملاحظات كل حصة ومرفقاتها</li>
+            <li>الطلاب النشيطين</li>
+            <li>لايف خارج المنصة</li>
+            <li>واتساب تلقائي لولي الأمر بالدرجات والغياب</li>
+            <li>تنزيل بيانات المنصة بصيغة CSV فقط</li>
+            <li>تتبع المصروفات</li>
+            <li>فيديوهات خارج التطبيق</li>
+          </ul>
+        </article>
+
+        <article class="plan">
+          <div class="plan-no">الخطة ٣</div>
+          <h3>الشاملة <span class="slogan">السنتر كله</span></h3>
+          <p class="who">كل الاحترافية لأي عدد من المدرسين، مع ولي الأمر والتواصل والدفع.</p>
+          <div class="fee-line">١٠٬٠٠٠ جنيه / شهر</div>
+          <div class="limits">
+            <div><small>المساحة</small><b>٤٠ جيجابايت</b></div>
+            <div><small>حفظ البيانات</small><b>٣ أعوام</b></div>
+            <div><small>النسخ</small><b>كل أسبوع</b></div>
+            <div><small>الدعم</small><b>خلال ٢٤ ساعة</b></div>
+          </div>
+          <h4>بالإضافة إلى الاحترافية</h4>
+          <ul>
+            <li>منصة ولي الأمر لكل الأبناء</li>
+            <li>رسائل عامة لأولياء الأمور على الخاص، أو للطلاب</li>
+            <li>واجب أونلاين وتصحيحه</li>
+            <li>تعليقات الطلاب على الحصص</li>
+            <li>تسجيل الدخول بكلمة سر لمرة واحدة OTP</li>
+            <li>دردشة الطلاب، بملف صوتي أو مرئي</li>
+            <li>دردشة أولياء الأمور</li>
+            <li>إشعارات داخل المنصة</li>
+            <li>دفع أونلاين ببوابات مصرية <button type="button" class="star" data-tip="يتطلب سجلًا تجاريًا ساريًا. بوابة الدفع تأخذ نسبة من ٥٪ إلى ١٠٪." aria-label="ملاحظة على الدفع الأونلاين">*</button></li>
+            <li>تحليل مالي شامل</li>
+            <li>رواتب العاملين</li>
+            <li>فيديوهات داخل التطبيق</li>
+
+          </ul>
+        </article>
+
+        <article class="plan top">
+          <div class="plan-no">الخطة ٤</div>
+          <h3>المؤسسية <span class="slogan">السنتر بقى مؤسسة</span></h3>
+          <p class="who">كل الشاملة لأي عدد من المدرسين، مع تطبيق وبوت ولايف داخلي.</p>
+          <div class="fee-line">١٨٬٠٠٠ جنيه / شهر</div>
+          <div class="limits">
+            <div><small>المساحة</small><b>٢٥٠ جيجابايت</b></div>
+            <div><small>حفظ البيانات</small><b>٣ أعوام</b></div>
+            <div><small>النسخ</small><b>كل يوم</b></div>
+            <div><small>الدعم</small><b>خلال ٢٤ ساعة</b></div>
+          </div>
+          <h4>بالإضافة إلى الشاملة</h4>
+          <ul>
+            <li>دومين مخصص لكل مدرس</li>
+            <li>بوت ذكاء اصطناعي لأسئلة الطلاب</li>
+            <li>تطبيق لولي الأمر والطالب</li>
+            <li>تطبيق للعاملين</li>
+            <li>لايف داخلي داخل التطبيق</li>
+            <li>مكالمات صوتية داخل التطبيق</li>
+            <li>رفع فيديوهات حتى 2K</li>
+            <li>حضور وانصراف العاملين</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>المقارنة</h2>
+      <p class="section-note">العلامة تعني إن الميزة موجودة في الخطة دي، إما مباشرة أو لأنها شاملة اللي قبلها.</p>
+      <div class="compare-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>البند</th>
+              <th>الأساسية</th>
+              <th>الاحترافية</th>
+              <th>الشاملة</th>
+              <th>المؤسسية</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>قبل الخصم</td><td>٢٬٥٠٠ جنيه</td><td>٧٬٠٠٠ جنيه</td><td>—</td><td>—</td></tr>
+            <tr><td>بعد الخصم</td><td>١٬٩٧٠ جنيه</td><td>٥٬٤٥٠ جنيه</td><td>١٠٬٠٠٠ جنيه</td><td>١٨٬٠٠٠ جنيه</td></tr>
+            <tr><td>الطلبة المجانيون</td><td>١٠٠</td><td>١٠٠</td><td>١٠٠</td><td>١٠٠</td></tr>
+            <tr><td>المساحة</td><td>٥ جيجا</td><td>١٢ جيجا</td><td>٤٠ جيجا</td><td>٢٥٠ جيجا</td></tr>
+            <tr><td>حفظ البيانات</td><td>١٢ شهراً</td><td>عامان</td><td>٣ أعوام</td><td>٣ أعوام</td></tr>
+            <tr><td>النسخ الاحتياطي</td><td>لا يوجد</td><td>كل شهر</td><td>كل أسبوع</td><td>كل يوم</td></tr>
+            <tr><td>استجابة الدعم</td><td>أسبوع عمل</td><td>٣ أيام عمل</td><td>٢٤ ساعة</td><td>٢٤ ساعة</td></tr>
+            <tr><td>عدد المدرسين</td><td>٢</td><td>أي عدد</td><td>أي عدد</td><td>أي عدد</td></tr>
+            <tr><td>الطلاب والمجاميع</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>الدفع والغياب</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>تقارير الطلاب</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>منصة المساعدين</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>أمان المنصة</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>هوية المدرس</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>منصة الطالب</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>إعلانات داخل المنصة</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>امتحانات أونلاين</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>درجات الامتحانات الأوفلاين</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>إشعار تلقائي بدرجات الامتحانات</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>فيديوهات خارج التطبيق</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>أكتر من مجموعة</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>لوحة تحكم لكل مدرس</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>لوحة تحكم للسنتر</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>تنزيل بيانات المنصة CSV فقط</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>الطلاب النشيطين</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>ملاحظات الحصة ومرفقاتها</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>لايف خارج المنصة</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>واتساب تلقائي للدرجات والغياب</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>تتبع المصروفات</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>فيديوهات داخل التطبيق</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>تسجيل الدخول بـ OTP</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>منصة ولي الأمر</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>رسائل عامة لأولياء الأمور أو الطلاب</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>الواجب والتصحيح أونلاين</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>تعليقات الطلاب على الحصص</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>دردشة الطلاب بملف صوتي أو مرئي</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>دردشة أولياء الأمور</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>إشعارات داخل المنصة</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>دفع أونلاين ببوابات مصرية <button type="button" class="star" data-tip="يتطلب سجلًا تجاريًا ساريًا. بوابة الدفع تأخذ نسبة من ٥٪ إلى ١٠٪." aria-label="ملاحظة على الدفع الأونلاين">*</button></td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>تحليل مالي شامل</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>رواتب العاملين</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>دومين مخصص لكل مدرس</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td></tr>
+            <tr><td>بوت ذكاء اصطناعي للطلاب</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td></tr>
+            <tr><td>تطبيق لولي الأمر والطالب</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td></tr>
+            <tr><td>تطبيق للعاملين</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td></tr>
+            <tr><td>لايف داخل التطبيق</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td></tr>
+            <tr><td>مكالمات صوتية داخل التطبيق</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td></tr>
+            <tr><td>رفع فيديوهات حتى 2K</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td></tr>
+            <tr><td>حضور وانصراف العاملين</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">نعم</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>٣. باقات الطلبة والشرائح</h2>
+      <p class="section-note">أول ١٠٠ طالب داخل الاشتراك. في أول شريحة كل ١٠٠ طالب زيادة بـ ٣٠٠ جنيه حتى ١٬٠٠٠. الزيادة على الشريحة كاملة، ولو العدد في نص الشريحة السعر بيبقى سعر الشريحة كلها. يمكن زيادة شرائح الطلاب في أي وقت من الشهر، وأي سعة خارج الجدول تتم حسب الاتفاق.</p>
+      <div class="rules" style="margin-top: 18px;">
+        <div class="rule"><b>حتى ١٬٠٠٠</b><span>كل ١٠٠ طالب زيادة = ٣٠٠ جنيه</span></div>
+        <div class="rule"><b>حتى ٣٬٠٠٠</b><span>كل ٥٠٠ طالب زيادة = ١٬٠٠٠ جنيه</span></div>
+        <div class="rule"><b>فوق ٣٬٠٠٠</b><span>كل ١٬٠٠٠ طالب زيادة = ١٬٠٠٠ جنيه</span></div>
+        <div class="rule"><b>١٠٠ مجاناً</b><span>داخلين في اشتراك الخطة</span></div>
+      </div>
+      <div class="ladder-wrap">
+        <table id="ladder">
+          <thead>
+            <tr>
+              <th>الطلبة</th>
+              <th>زيادة السعة</th>
+              <th>الحساب</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cover="100" data-fee="0" class="is-on"><td>١٠٠</td><td>٠</td><td>داخل الاشتراك</td></tr>
+            <tr data-cover="200" data-fee="300"><td>٢٠٠</td><td>٣٠٠ جنيه</td><td>شريحة × ١٠٠</td></tr>
+            <tr data-cover="300" data-fee="600"><td>٣٠٠</td><td>٦٠٠ جنيه</td><td>شريحتان</td></tr>
+            <tr data-cover="400" data-fee="900"><td>٤٠٠</td><td>٩٠٠ جنيه</td><td>٣ شرائح</td></tr>
+            <tr data-cover="500" data-fee="1200"><td>٥٠٠</td><td>١٬٢٠٠ جنيه</td><td>٤ شرائح</td></tr>
+            <tr data-cover="600" data-fee="1500"><td>٦٠٠</td><td>١٬٥٠٠ جنيه</td><td>٥ شرائح</td></tr>
+            <tr data-cover="700" data-fee="1800"><td>٧٠٠</td><td>١٬٨٠٠ جنيه</td><td>٦ شرائح</td></tr>
+            <tr data-cover="800" data-fee="2100"><td>٨٠٠</td><td>٢٬١٠٠ جنيه</td><td>٧ شرائح</td></tr>
+            <tr data-cover="900" data-fee="2400"><td>٩٠٠</td><td>٢٬٤٠٠ جنيه</td><td>٨ شرائح</td></tr>
+            <tr data-cover="1000" data-fee="2700"><td>١٬٠٠٠</td><td>٢٬٧٠٠ جنيه</td><td>٩ شرائح</td></tr>
+            <tr data-cover="1500" data-fee="3700"><td>١٬٥٠٠</td><td>٣٬٧٠٠ جنيه</td><td>٢٬٧٠٠ + شريحة ٥٠٠</td></tr>
+            <tr data-cover="2000" data-fee="4700"><td>٢٬٠٠٠</td><td>٤٬٧٠٠ جنيه</td><td>٢٬٧٠٠ + شريحتان</td></tr>
+            <tr data-cover="2500" data-fee="5700"><td>٢٬٥٠٠</td><td>٥٬٧٠٠ جنيه</td><td>٢٬٧٠٠ + ٣ شرائح</td></tr>
+            <tr data-cover="3000" data-fee="6700"><td>٣٬٠٠٠</td><td>٦٬٧٠٠ جنيه</td><td>٢٬٧٠٠ + ٤ شرائح</td></tr>
+            <tr data-cover="4000" data-fee="7700"><td>٤٬٠٠٠</td><td>٧٬٧٠٠ جنيه</td><td>٦٬٧٠٠ + شريحة ألف</td></tr>
+            <tr data-cover="5000" data-fee="8700"><td>٥٬٠٠٠</td><td>٨٬٧٠٠ جنيه</td><td>٦٬٧٠٠ + شريحتان</td></tr>
+            <tr data-cover="6000" data-fee="9700"><td>٦٬٠٠٠</td><td>٩٬٧٠٠ جنيه</td><td>٦٬٧٠٠ + ٣ شرائح</td></tr>
+            <tr data-cover="8000" data-fee="11700"><td>٨٬٠٠٠</td><td>١١٬٧٠٠ جنيه</td><td>٦٬٧٠٠ + ٥ شرائح</td></tr>
+            <tr data-cover="10000" data-fee="13700"><td>١٠٬٠٠٠</td><td>١٣٬٧٠٠ جنيه</td><td>٦٬٧٠٠ + ٧ شرائح</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>٤. حساب التكلفة</h2>
+      <p class="section-note">الباقات شهرية. خصم المدة يتطبق على سعر المنصة بعد الخصم الأساسي، ومش على شرائح الطلاب. يمكن زيادة الشرائح في أي وقت من الشهر. تكلفة الطالب = الإجمالي الشهري ÷ الطلبة المغطى، والـ ١٠٠ المجانيون داخل القسمة.</p>
+      <div class="calc">
+        <div class="panel">
+          <label class="field" for="students">عدد الطلبة</label>
+          <p class="hint">اختار شريحة، أو اكتب أي عدد بنفسك زي ٧٥٠.</p>
+          <input id="students" type="number" min="100" max="100000" step="1" value="100" inputmode="numeric">
+          <div class="presets" role="group" aria-label="سعات جاهزة">
+            <button type="button" data-students="100" aria-pressed="true">١٠٠</button>
+            <button type="button" data-students="200">٢٠٠</button>
+            <button type="button" data-students="300">٣٠٠</button>
+            <button type="button" data-students="400">٤٠٠</button>
+            <button type="button" data-students="500">٥٠٠</button>
+            <button type="button" data-students="600">٦٠٠</button>
+            <button type="button" data-students="700">٧٠٠</button>
+            <button type="button" data-students="800">٨٠٠</button>
+            <button type="button" data-students="1000">١٬٠٠٠</button>
+            <button type="button" data-students="1500">١٬٥٠٠</button>
+            <button type="button" data-students="3000">٣٬٠٠٠</button>
+            <button type="button" data-students="5000">٥٬٠٠٠</button>
+            <button type="button" data-students="10000">١٠٬٠٠٠</button>
+          </div>
+          <p class="field" style="margin-top: 18px;">مدة الاشتراك</p>
+          <div class="presets" id="term-picks" role="group" aria-label="مدة الاشتراك">
+            <button type="button" data-months="1" data-off="0" aria-pressed="true">شهري</button>
+            <button type="button" data-months="3" data-off="7">٣ شهور · ٧٪</button>
+            <button type="button" data-months="6" data-off="15">٦ شهور · ١٥٪</button>
+            <button type="button" data-months="12" data-off="25">سنة · ٢٥٪</button>
+          </div>
+          <p class="field" style="margin-top: 18px;">الباقة</p>
+          <div class="presets" id="plan-picks" role="group" aria-label="اختيار الباقة">
+            <button type="button" data-plan="الأساسية" data-base="1970" data-was="2500" aria-pressed="true">الأساسية</button>
+            <button type="button" data-plan="الاحترافية" data-base="5450" data-was="7000">الاحترافية</button>
+            <button type="button" data-plan="الشاملة" data-base="10000">الشاملة</button>
+            <button type="button" data-plan="المؤسسية" data-base="18000">المؤسسية</button>
+          </div>
+        </div>
+        <div class="panel result" aria-live="polite">
+          <div class="eyebrow" id="plan-label">الأساسية</div>
+          <div class="price" id="total">1,970 جنيه</div>
+          <p id="fee-note">الإجمالي الشهري</p>
+          <ul class="parts" id="breakdown"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">
+    <div class="wrap">
+      <ul>
+        <li>الباقات شهرية، ويمكن الاشتراك ٣ شهور بخصم ٧٪ أو ٦ شهور بخصم ١٥٪ أو سنة بخصم ٢٥٪ على باقة المنصة فقط بعد الخصم الأساسي.</li>
+        <li>خصم المدة لا يشمل شرائح الطلاب.</li>
+        <li>يمكن زيادة شرائح الطلاب في أي وقت من الشهر.</li>
+        <li>زيادة السعة فوق ١٠٠ طالب تتم حسب الاتفاق.</li>
+        <li>شراء المنصة مرة واحدة بدل الاشتراك الشهري يتم بالحديث مع الدعم.</li>
+        <li>لطلب مميزات خاصة أو اختيار مميزات مختلفة، كلّم الدعم أو قسم المبيعات.</li>
+        <li>الدفع الأونلاين يتطلب سجلًا تجاريًا ساريًا، وبوابة الدفع تأخذ نسبة من ٥٪ إلى ١٠٪.</li>
+        <li>يمكن مد مدة حفظ البيانات بالاتفاق مع الدعم.</li>
+        <li>حفظ البيانات مرتبط باستمرار الاشتراك. بمجرد قطع الاشتراك تُفقد البيانات.</li>
+        <li>لا يتأخر تحميل أي صفحة عن ثانيتين.</li>
+        <li>نسبة التشغيل والإتاحة ٩٥٪ من وقت كل أسبوع.</li>
+        <li>يُستثنى من الإتاحة أوقات الصيانة، ويُعلَم بها قبل موعدها، وحوادث الطوارئ الخارجة عن السيطرة.</li>
+      </ul>
+    </div>
+  </footer>
+
+  <div id="tip" hidden></div>
+  <script>
+    function quote(raw) {
+      var asked = Math.floor(Number(raw));
+      if (!isFinite(asked) || asked < 100) asked = 100;
+      var fee = 0;
+      var covered = 100;
+      var parts = [];
+
+      if (asked > 100) {
+        var until1000 = Math.min(asked, 1000);
+        var blocks = Math.ceil((until1000 - 100) / 100);
+        var amount = blocks * 300;
+        fee += amount;
+        covered = 100 + blocks * 100;
+        parts.push({ label: "حتى ١٬٠٠٠ · " + blocks + " × ١٠٠ طالب", amount: amount });
+      }
+      if (asked > 1000) {
+        var until3000 = Math.min(asked, 3000);
+        var blocks2 = Math.ceil((until3000 - 1000) / 500);
+        var amount2 = blocks2 * 1000;
+        fee += amount2;
+        covered = 1000 + blocks2 * 500;
+        parts.push({ label: "حتى ٣٬٠٠٠ · " + blocks2 + " × ٥٠٠ طالب", amount: amount2 });
+      }
+      if (asked > 3000) {
+        var blocks3 = Math.ceil((asked - 3000) / 1000);
+        var amount3 = blocks3 * 1000;
+        fee += amount3;
+        covered = 3000 + blocks3 * 1000;
+        parts.push({ label: "فوق ٣٬٠٠٠ · " + blocks3 + " × ١٬٠٠٠ طالب", amount: amount3 });
+      }
+      return { asked: asked, fee: fee, covered: covered, parts: parts };
+    }
+
+    function count(n) {
+      return n.toLocaleString("en-US");
+    }
+
+    function money(n) {
+      return n.toLocaleString("en-US") + " جنيه";
+    }
+
+    var input = document.getElementById("students");
+    var note = document.getElementById("fee-note");
+    var totalEl = document.getElementById("total");
+    var planLabel = document.getElementById("plan-label");
+    var breakdown = document.getElementById("breakdown");
+    var rows = document.querySelectorAll("#ladder tbody tr");
+    var presetButtons = document.querySelectorAll("[data-students]");
+    var planButtons = document.querySelectorAll("[data-plan]");
+    var termButtons = document.querySelectorAll("[data-months]");
+    var selected = { name: "الأساسية", base: 1970, was: 2500 };
+    var term = { months: 1, off: 0, label: "شهري" };
+
+    function render(raw, keepInput) {
+      var q = quote(raw);
+      if (!keepInput) input.value = String(q.asked);
+      var platform = Math.round(selected.base * (100 - term.off)) / 100;
+      var monthly = platform + q.fee;
+      var period = monthly * term.months;
+      var each = Math.round((monthly / q.covered) * 100) / 100;
+      planLabel.textContent = selected.name + " · " + term.label;
+      totalEl.textContent = money(term.months === 1 ? monthly : period);
+      var coverNote = q.covered === q.asked
+        ? count(q.covered) + " طالب"
+        : "العدد " + count(q.asked) + " كسعة " + count(q.covered);
+      note.textContent = term.months === 1
+        ? "الإجمالي الشهري لـ " + coverNote
+        : "إجمالي " + term.label + " لـ " + coverNote;
+      var priceLine = selected.was
+        ? "<li><span>قبل الخصم الأساسي</span><b>" + money(selected.was) + "</b></li><li><span>بعد الخصم الأساسي</span><b>" + money(selected.base) + "</b></li>"
+        : "<li><span>سعر المنصة الشهري</span><b>" + money(selected.base) + "</b></li>";
+      if (term.off > 0) {
+        priceLine += "<li><span>خصم المدة " + term.off + "٪</span><b>" + money(platform) + " / شهر</b></li>";
+      }
+      breakdown.innerHTML = priceLine +
+        "<li><span>شرائح الطلاب شهرياً</span><b>" + (q.fee === 0 ? "مشمولة" : money(q.fee)) + "</b></li>" +
+        "<li><span>الإجمالي الشهري</span><b>" + money(monthly) + "</b></li>" +
+        (term.months > 1 ? "<li><span>إجمالي المدة</span><b>" + money(period) + "</b></li>" : "") +
+        "<li><span>تكلفة الطالب شهرياً</span><b>" + each.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " جنيه</b></li>";
+      rows.forEach(function (row) {
+        row.classList.toggle("is-on", Number(row.getAttribute("data-cover")) === q.covered);
+      });
+      presetButtons.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-students") === String(q.asked) ? "true" : "false");
+      });
+    }
+
+    input.addEventListener("input", function () {
+      var raw = input.value.trim();
+      if (raw === "" || !isFinite(Number(raw)) || Math.floor(Number(raw)) < 100) return;
+      render(raw, true);
+    });
+    input.addEventListener("blur", function () { render(input.value); });
+    presetButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () { render(btn.getAttribute("data-students")); });
+    });
+    planButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selected = {
+          name: btn.getAttribute("data-plan"),
+          base: Number(btn.getAttribute("data-base")),
+          was: btn.hasAttribute("data-was") ? Number(btn.getAttribute("data-was")) : 0
+        };
+        planButtons.forEach(function (other) {
+          other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+        });
+        render(input.value);
+      });
+    });
+    termButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        term = {
+          months: Number(btn.getAttribute("data-months")),
+          off: Number(btn.getAttribute("data-off")),
+          label: btn.textContent
+        };
+        termButtons.forEach(function (other) {
+          other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+        });
+        render(input.value);
+      });
+    });
+    render(100);
+
+    var tip = document.getElementById("tip");
+    function placeTip(el) {
+      tip.textContent = el.getAttribute("data-tip");
+      tip.hidden = false;
+      var box = el.getBoundingClientRect();
+      var width = Math.min(260, window.innerWidth - 16);
+      tip.style.maxWidth = width + "px";
+      var left = Math.min(Math.max(8, box.right - width), window.innerWidth - width - 8);
+      var top = box.bottom + 8;
+      if (top + 80 > window.innerHeight) top = Math.max(8, box.top - 72);
+      tip.style.left = left + "px";
+      tip.style.top = top + "px";
+    }
+    function hideTip() { tip.hidden = true; }
+    document.querySelectorAll(".star").forEach(function (star) {
+      star.addEventListener("mouseenter", function () { placeTip(star); });
+      star.addEventListener("focus", function () { placeTip(star); });
+      star.addEventListener("mouseleave", hideTip);
+      star.addEventListener("blur", hideTip);
+    });
+    window.addEventListener("scroll", hideTip, true);
+  </script>
+</body>
+</html>
